@@ -1,0 +1,13 @@
+[project]
+name = "rc-cad"
+version = "0.1.0"
+description = "Parametric CAD for the 2WD RWD RC buggy with 6804 front bearings and 2-stage step-up rear gearbox"
+requires-python = ">=3.12,<3.13"
+dependencies = ["cadquery"]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>RWD RC Buggy — 2-Stage Step-Up Gearbox 3D Viewer</title>
+<meta name="description" content="Interactive 3D viewer of a 3D-printed RWD RC buggy with 6804 steel ball-bearing front corners, rear live-axle 2-stage step-up gearbox, and orange TPU springs. Rotate, steer, articulate suspension, open the gearbox cover to watch the gears spin in mesh, explode the assembly, and inspect parts.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaed,#17181b);--ink:light-dark(#1b1c1f,#f1f1ee);--mid:light-dark(#55585f,#a9acb3);--panel:light-dark(#fff,#232529);--line:light-dark(#d3d5da,#3a3d43);--hot:light-dark(#c94a00,#ff8038)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Figtree,system-ui,sans-serif;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+main{position:relative}
+canvas{display:block;width:100%;height:100%;touch-action:none;outline-offset:-3px}
+header{position:absolute;inset:16px 16px auto;pointer-events:none}
+h1{margin:0;font-size:clamp(24px,4vw,34px);line-height:1.05;font-weight:600;letter-spacing:-.02em}
+header p{margin:6px 0 0;color:var(--mid);max-width:44ch}
+#part{position:absolute;left:16px;bottom:12px;margin:0;pointer-events:none;max-width:calc(100% - 32px)}
+#part b{display:block;font-size:19px;font-weight:600}
+#part span{color:var(--mid)}
+#msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--mid);padding:16px;pointer-events:none}
+form{background:var(--panel);border-top:1px solid var(--line);padding:12px max(16px,calc(50vw - 620px));display:grid;gap:10px 28px;grid-template-columns:repeat(3,minmax(0,1fr))}
+label{display:grid;grid-template-columns:1fr auto;font-weight:500}
+output{color:var(--mid);font-weight:400;font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;width:100%;height:32px;margin:0;accent-color:var(--hot)}
+.row{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 16px/1 Figtree,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.gap{flex:1 0 12px}
+@media(max-width:620px){form{padding-block:8px;gap:4px 14px}label{font-size:14px;grid-template-columns:1fr}label output{display:none}button{padding:0 11px;font-size:15px}.gap{display:none}header p{font-size:14px}}
+</style></head><body>
+<main>
+  <canvas id="view" tabindex="0" aria-label="3D model of the RWD step-up-gearbox RC buggy. Drag to rotate, scroll or pinch to zoom."></canvas>
+  <header>
+    <h1>RWD Step-Up Buggy</h1>
+    <p id="hint">2-stage live-axle gearbox &amp; 6804 front bearings. Drag to rotate, scroll to zoom, click any part to inspect.</p>
+  </header>
+  <div id="msg">Loading the model…</div>
+  <p id="part" aria-live="polite"></p>
+</main>
+<form id="ctl" onsubmit="return false">
+  <label for="explode">Take apart <output id="o-explode"></output><input type="range" id="explode" min="0" max="100" value="0"></label>
+  <label for="steer">Steering <output id="o-steer"></output><input type="range" id="steer" min="-100" max="100" value="0"></label>
+  <label for="bump">Suspension <output id="o-bump"></output><input type="range" id="bump" min="-7" max="14" step="0.5" value="0"></label>
+  <div class="row">
+    <button type="button" id="drive" aria-pressed="false">Drive</button>
+    <button type="button" id="rough" aria-pressed="false">Rough ground</button>
+    <button type="button" id="shell" aria-pressed="false">Remove body</button>
+    <button type="button" id="gearbox" aria-pressed="false">Open gearbox</button>
+    <span class="gap"></span>
+    <button type="button" data-v="hero">3/4</button><button type="button" data-v="front">Front</button><button type="button" data-v="side">Side</button><button type="button" data-v="rear">Rear</button><button type="button" data-v="gearbox">Gearbox</button><button type="button" data-v="top">Top</button>
+    <button type="button" id="reset">Reset</button>
+  </div>
+</form>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="model.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), msg = $('msg');
+const start = () => {
+  const D = window.MODEL, T = window.THREE;
+  if (!T || !T.OrbitControls) { msg.textContent = 'The 3D library did not load. Check the connection and reload.'; return; }
+  if (!D) { msg.textContent = 'The model file did not load. Run uv run python -m rc_cad.web in cad/ and reload.'; return; }
+  const canvas = $('view');
+  let ren;
+  try { ren = new T.WebGLRenderer({canvas, antialias: true, alpha: true}); }
+  catch (e) { msg.textContent = 'This browser cannot show 3D (WebGL is off).'; return; }
+  ren.setPixelRatio(Math.min(devicePixelRatio, 2));
+  ren.outputEncoding = T.sRGBEncoding;
+  ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap;
+
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(28, 1, 5, 5000);
+  cam.up.set(0, 0, 1);
+  const orbit = new T.OrbitControls(cam, canvas);
+  orbit.enableDamping = true; orbit.minDistance = 70; orbit.maxDistance = 2800;
+  scene.add(new T.HemisphereLight(0xffffff, 0x9a9ca3, .62));
+  const sun = new T.DirectionalLight(0xffffff, .72);
+  sun.position.set(260, 330, 620); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, {left: -450, right: 450, top: 450, bottom: -450, near: 100, far: 1600});
+  sun.shadow.normalBias = .6; sun.shadow.radius = 5;
+  const rim = new T.DirectionalLight(0xffffff, .3); rim.position.set(-400, -300, 250);
+  scene.add(sun, rim);
+  const floor = new T.Mesh(new T.PlaneGeometry(4000, 4000), new T.ShadowMaterial({opacity: .26}));
+  floor.position.z = D.ground; floor.receiveShadow = true; scene.add(floor);
+
+  // --- model data
+  const raw = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
+  const geo = D.meshes.map(m => {
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(new Float32Array(raw(m.v)), 3));
+    g.setIndex(new T.BufferAttribute(new Uint32Array(raw(m.t)), 1));
+    g.computeVertexNormals();
+    return g;
+  });
+  const tracks = new Float32Array(raw(D.tracks)), NB = D.bumps.length, NR = D.racks.length;
+  const mat4 = a => new T.Matrix4().set(...a, 0, 0, 0, 1);
+  const colour = c => new T.Color(...D.rgb[c]).convertSRGBToLinear();
+  const car = new T.Group(); scene.add(car);
+  const parts = D.parts.map(q => {
+    const metal = q.c === 'metal' || q.c === 'screw' || q.c === 'brass';
+    const m = new T.Mesh(
+      geo[q.m],
+      new T.MeshStandardMaterial({
+        color: colour(q.c),
+        roughness: metal ? .38 : q.c === 'white' ? .55 : .72,
+        metalness: metal ? .40 : 0,
+      })
+    );
+    m.matrixAutoUpdate = false; m.castShadow = m.receiveShadow = true;
+    const p = {...q, mesh: m, base: mat4(q.a)};
+    m.userData = p; car.add(m);
+    return p;
+  });
+  msg.remove();
+
+  // --- pose
+  const lerpTrack = (g, bump, rack, out) => {
+    const fi = (bump - D.bumps[0]) / (D.bumps[NB - 1] - D.bumps[0]) * (NB - 1);
+    const fj = (rack - D.racks[0]) / (D.racks[NR - 1] - D.racks[0]) * (NR - 1);
+    const i = Math.max(0, Math.min(NB - 2, Math.floor(fi))), j = Math.max(0, Math.min(NR - 2, Math.floor(fj)));
+    const u = fi - i, v = fj - j;
+    const at = (a, b) => ((g * NB + a) * NR + b) * 12;
+    const w = [[at(i, j), (1 - u) * (1 - v)], [at(i + 1, j), u * (1 - v)], [at(i, j + 1), (1 - u) * v], [at(i + 1, j + 1), u * v]];
+    const r = [];
+    for (let k = 0; k < 12; k++) r.push(w.reduce((s, [o, f]) => s + tracks[o + k] * f, 0));
+    return out.set(...r, 0, 0, 0, 1);
+  };
+  const S = {explode: 0, steer: 0, bump: 0, drive: false, rough: false, shell: false, gearbox: false, spin: 0, t: 0};
+  const rackMax = D.racks[NR - 1];
+  const M = new T.Matrix4(), A = new T.Matrix4(), B = new T.Matrix4();
+  const wheelBump = (front, left) => {
+    if (!S.rough) return S.bump;
+    // Front wishbones articulate independently; rear live axle pitches together as one unit.
+    const f = S.t * 5 - (front ? 0 : 2.1) + (front && !left ? 1.7 : 0);
+    return Math.max(-7, Math.min(14, S.bump + 3 + 5 * Math.sin(f) + 2.5 * Math.sin(2.3 * f + 1)));
+  };
+  const ease = x => x * x * (3 - 2 * x);
+  const pose = () => {
+    const x = ease(S.explode), rack = S.steer * rackMax;
+    for (const p of parts) {
+      const m = p.mesh.matrix.copy(p.base);
+      if (p.s) {
+        // Spin about static car-frame Y-parallel axis: [x, y] (front wheels) or [x, y, z, ratio] (rear driveline & gears)
+        const z = p.s.length > 2 ? p.s[2] : 0, ratio = p.s.length > 3 ? p.s[3] : 1;
+        A.makeTranslation(p.s[0], p.s[1], z).multiply(B.makeRotationY(S.spin * ratio)).multiply(M.makeTranslation(-p.s[0], -p.s[1], -z));
+        m.premultiply(A);
+      }
+      const front = p.n.startsWith('front'), left = p.n.includes('/left/');
+      if (p.g >= 0) m.premultiply(lerpTrack(p.g, wheelBump(front, left), front ? rack : 0, M));
+      if (p.e && x) m.premultiply(M.makeTranslation(p.e[0] * x, p.e[1] * x, p.e[2] * x));
+      const hideCover = S.gearbox && (p.k === 'rear_gearbox_cover' || p.k.startsWith('screw_M3x12_cover'));
+      p.mesh.visible = !(p.k === 'shell' && S.shell) && !hideCover && !(p.e === null && x > .02);
+      p.mesh.matrixWorldNeedsUpdate = true;
+    }
+    car.position.z = S.rough ? 0 : -S.bump * (1 - x);   // wheels stay on the ground
+    floor.material.opacity = .26 * (1 - .6 * x);
+  };
+
+  // --- camera
+  const REAR_X = D.rearAxleX ?? -135;
+  const VIEWS = {
+    hero: [1, .78, .5],
+    front: [1, 0, .12],
+    side: [0, 1, .1],
+    rear: [-1, .72, .5],
+    gearbox: [-.55, 1.0, .42],
+    top: [.02, 0, 1],
+  };
+  let fly = null, dirty = true, view = 'hero';
+  const calm = matchMedia('(prefers-reduced-motion:reduce)');
+  const frame = (name, now) => {
+    view = name;
+    const x = ease(S.explode), a = cam.aspect;
+    let target, dist;
+    if (name === 'gearbox') {
+      target = new T.Vector3(REAR_X + 8 - 85 * x, 4 + 45 * x, 14 - 24 * x);
+      const wide = 165 + 180 * x;
+      dist = (wide / Math.min(a, 1.9)) / (2 * Math.tan(cam.fov * Math.PI / 360)) * (a < 1 ? 1.05 : 1.12);
+    } else {
+      target = new T.Vector3(-4 + 2 * x, 75 * x, 6 + 18 * x);
+      const wide = name === 'front' ? 290 : name === 'top' ? 360 : 430;
+      dist = (wide / Math.min(a, 2.1) + 90 + 230 * x) / (2 * Math.tan(cam.fov * Math.PI / 360)) * (a < 1 ? 1 : 1.12);
+    }
+    const to = new T.Vector3(...VIEWS[name]).normalize().multiplyScalar(dist).add(target);
+    if (now || calm.matches) { cam.position.copy(to); orbit.target.copy(target); fly = null; }
+    else fly = {t: 0, from: cam.position.clone(), to, a: orbit.target.clone(), b: target};
+    dirty = true;
+  };
+  orbit.addEventListener('change', () => { dirty = true; });
+  orbit.addEventListener('start', () => { fly = null; view = null; });
+
+  // --- controls
+  const show = () => {
+    $('o-explode').textContent = Math.round(S.explode * 100) + '%';
+    const d = Math.round(Math.abs(S.steer) * 25);
+    $('o-steer').textContent = d ? `${d}° ${S.steer > 0 ? 'right' : 'left'}` : 'straight';
+    $('o-bump').textContent = S.bump ? `${S.bump > 0 ? '+' : '−'}${Math.abs(S.bump)} mm` : 'at rest';
+    dirty = true;
+  };
+  $('explode').oninput = e => { S.explode = e.target.value / 100; show(); if (view) frame(view, true); };
+  $('steer').oninput = e => { S.steer = e.target.value / 100; show(); };
+  $('bump').oninput = e => { S.bump = +e.target.value; show(); };
+  for (const id of ['drive', 'rough', 'shell', 'gearbox']) $(id).onclick = e => {
+    S[id] = !S[id]; e.currentTarget.setAttribute('aria-pressed', S[id]); dirty = true;
+  };
+  document.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => frame(b.dataset.v); });
+  $('reset').onclick = () => {
+    Object.assign(S, {explode: 0, steer: 0, bump: 0, drive: false, rough: false, shell: false, gearbox: false, spin: 0});
+    for (const id of ['explode', 'steer', 'bump']) $(id).value = 0;
+    for (const id of ['drive', 'rough', 'shell', 'gearbox']) $(id).setAttribute('aria-pressed', false);
+    pick(null); show(); frame('hero');
+  };
+
+  // --- picking
+  const NAMES = {
+    c_hub: 'Front wheel hub carrier',
+    front_upright: 'Front spindle upright (6804)',
+    bearing_6804: '6804Z ball bearing (20×32×7)',
+    spindle_cap: 'Spindle inner-race clamp cap',
+    front_rim: 'Front wheel rim (6804 bore)',
+    front_hub_cap: 'Front hub dust cap',
+    rear_rim: 'Rear wheel rim (12 mm hex)',
+    rear_hub_washer: 'Rear wheel retaining washer',
+    rim_ring: 'Orange PETG tire accent ring',
+    tire: 'Crawler tire (TPU)',
+    lower_arm: 'Front lower wishbone',
+    upper_arm: 'Front upper wishbone',
+    shock_spring: 'TPU shock spring',
+    shock_rod: 'Shock rod',
+    shock_tube: 'Shock tube',
+    tie_rod: 'Steering tie rod',
+    rack: 'Steering rack',
+    peg_carrier: 'Steering peg carrier',
+    saver_spring: 'TPU servo saver',
+    horn_adapter: 'Servo horn adapter',
+    servo: 'SG90 steering servo',
+    servo_lid: 'Front nose & servo cover',
+    front_module: 'Front axle module',
+    front_shock_deck: 'Front shock tower deck',
+    front_skid_plate: 'Front skid plate',
+    rear_module: 'Rear live-axle chassis module',
+    rear_shock_deck: 'Rear shock tower deck',
+    rear_skid_plate: 'Rear bulkhead skid plate',
+    rear_bumper_clip: 'Rear bumper retaining clip',
+    rear_gearbox_body: 'Rear 2-stage gearbox housing',
+    rear_gearbox_cover: 'Removable gearbox service cover',
+    rear_trailing_arm_left: 'Rear live-axle trailing arm (left)',
+    rear_trailing_arm_right: 'Rear live-axle trailing arm (right)',
+    rear_half_shaft_left: 'Rear hex half-shaft (left)',
+    rear_half_shaft_right: 'Rear hex half-shaft (right)',
+    rear_axle_sleeve: 'Rear axle journal sleeve (12 mm)',
+    rear_bushing: 'Greased PETG rear axle bushing',
+    gear_stage1_drive: 'Stage 1 drive gear (motor)',
+    compound_laygear: 'Compound layshaft gear cluster',
+    gear_stage2_output: 'Stage 2 output spool gear',
+    n20_motor: '1218 right-angle N20 gearmotor (3 V 30 RPM)',
+    shell: 'Body shell',
+    tub: 'Chassis tub',
+    bumper: 'TPU crush-cell bumper',
+    battery_strap: 'TPU battery strap',
+    signal_sled: 'Front electronics sled',
+    power_sled: 'Rear power sled',
+    cells: '18650 cells (4S)',
+    battery_holder: '4S 18650 battery holder',
+    esp32: 'ESP32-S3 board',
+    esp32_module: 'ESP32-S3 RF shield',
+    esp32_usb: 'USB-C ports',
+    driver_1: 'DRV8833 motor driver (paralleled)',
+    bms: '4S battery protection board (BMS)',
+    buck_3v: '3.2 V motor buck converter',
+    buck_5v: '5.0 V logic & servo buck converter',
+    capacitor: '1000 µF low-ESR bulk capacitor',
+    fuse: '5 A inline fuse',
+    switch: 'Main rocker switch',
+  };
+  let sel = null;
+  const pick = p => {
+    if (sel) sel.mesh.material.emissive.setHex(0);
+    sel = p;
+    if (p) p.mesh.material.emissive.setHex(p.c === 'orange' || p.c === 'gear2' ? 0x3a1400 : 0x6b2700);
+    const el = $('part'); el.replaceChildren();
+    $('hint').hidden = !!p && innerWidth < 620;
+    if (p) {
+      const b = document.createElement('b'), s = document.createElement('span'), n = p.k;
+      const scr = n.match(/screw_(M\dx\d+)/);
+      b.textContent = scr ? scr[1] + ' screw' : NAMES[n] || (n[0].toUpperCase() + n.slice(1)).replace(/_/g, ' ');
+      s.textContent = p.mat ? `Printed in ${p.mat}, about ${p.w < 10 ? p.w : Math.round(p.w)} g` : 'Bought part';
+      el.append(b, s);
+    }
+    dirty = true;
+  };
+  const ray = new T.Raycaster(); let down = null;
+  canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+  canvas.addEventListener('pointerup', e => {
+    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+    const r = canvas.getBoundingClientRect();
+    ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam);
+    const hit = ray.intersectObjects(parts.filter(p => p.mesh.visible).map(p => p.mesh))[0];
+    pick(hit ? hit.object.userData : null);
+  });
+  canvas.addEventListener('keydown', e => {
+    const k = {ArrowLeft: [-.12, 0], ArrowRight: [.12, 0], ArrowUp: [0, -.1], ArrowDown: [0, .1]}[e.key];
+    if (!k) return;
+    e.preventDefault(); view = null;
+    const o = cam.position.clone().sub(orbit.target), len = o.length(), az = Math.atan2(o.y, o.x) + k[0], po = Math.max(.05, Math.min(1.7, Math.acos(o.z / len) + k[1]));
+    cam.position.set(Math.sin(po) * Math.cos(az), Math.sin(po) * Math.sin(az), Math.cos(po)).multiplyScalar(len).add(orbit.target); dirty = true;
+  });
+
+  // --- loop: draws only when something moves
+  const size = () => {
+    const w = canvas.parentElement.clientWidth, h = canvas.parentElement.clientHeight;
+    if (!w || !h) return;
+    ren.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+    if (view) frame(view, true);
+    dirty = true;
+  };
+  const sizer = new ResizeObserver(size); sizer.observe(canvas.parentElement);
+  let last = 0;
+  const tick = now => {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (S.drive || S.rough) { S.t += dt; S.spin += dt * (S.rough ? 5 : 9); dirty = true; }
+    if (fly) {
+      fly.t = Math.min(1, fly.t + dt / .7);
+      const k = ease(fly.t);
+      const f = fly.from.clone().sub(fly.a), g = fly.to.clone().sub(fly.b), len = f.length() * (1 - k) + g.length() * k;
+      orbit.target.lerpVectors(fly.a, fly.b, k);
+      const d = f.normalize().lerp(g.normalize(), k); if (d.length() < .2) d.y += .3;
+      cam.position.copy(d.normalize().multiplyScalar(len).add(orbit.target));
+      if (fly.t === 1) fly = null;
+      dirty = true;
+    }
+    orbit.update();
+    if (dirty) { dirty = false; pose(); ren.render(scene, cam); }
+    requestAnimationFrame(tick);
+  };
+  size(); frame('hero', true); show(); requestAnimationFrame(tick);
+};
+start();
+}
+</script>
+</body></html>
