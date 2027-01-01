@@ -75,6 +75,13 @@ def _motor_slide_axis():
     return (math.cos(th), 0.0, math.sin(th))
 
 
+def _clip_slide_axis():
+    """Unit direction along trailing-arm local -X (rear_axle_clip exit) in the rear frame at REAR_DROOP."""
+    arm_deg = rd.solve_rear_pose(REAR_DROOP)["arm_deg"]
+    th = math.radians(arm_deg)
+    return (-math.cos(th), 0.0, -math.sin(th))
+
+
 def _arm(which, side):
     return f"{which}_arm" + ("_mirrored" if side == "right" else "")
 
@@ -220,7 +227,11 @@ def rear_axle_steps():
         Step("Mount live axle", ("right trailing arm",), right_arm_path,
              ("right/screw_M3x20_pivot", "right/screw_M3x20_flange0", "right/screw_M3x20_flange1")),
         Step("Install half-shafts", ("left half-shaft",), along(0, 1, 0)),
+        Step("Install half-shafts", ("left/rear_axle_clip",), along(*_clip_slide_axis()),
+             snap=("left/rear_half_shaft_left", 6)),
         Step("Install half-shafts", ("right half-shaft",), along(0, -1, 0)),
+        Step("Install half-shafts", ("right/rear_axle_clip",), along(*_clip_slide_axis()),
+             snap=("right/rear_half_shaft_right", 6)),
         Step("Rear shocks and deck", ("left rear shock",), UP, ("left/screw_M3x20_shock_lower",)),
         Step("Rear shocks and deck", ("right rear shock",), UP, ("right/screw_M3x20_shock_lower",)),
         Step("Rear shocks and deck", ("rear_shock_deck",), UP,

@@ -320,6 +320,10 @@ REAR_AXLE_TUBE_OD = 18.0                # live-axle tube between pod flange and 
 REAR_AXLE_TUBE_ID = 10.5                # clears 7.0 mm AF hex shaft (R_circ = 4.04) by 1.21 mm radial
 REAR_BUSH_HOUSING_OD = 22.0             # outboard bushing housing boss (R = 11.0 << 33.5 mm rim ID/2)
 REAR_BUSH_HOUSING_Y = (88.0, 99.0)      # sits cleanly inside 67.0 mm ID rear rim barrel
+REAR_CLIP_GROOVE_Y = (71.7, 74.3)       # 2.6 mm wide x 5.6 mm dia groove in 7.0 AF hex shaft (rear_axle_sleeve slides right over)
+REAR_CLIP_SLOT_Y = (71.5, 74.5)         # 3.0 mm wide neutral-axis (-X) clip slot in trailing-arm axle tube
+REAR_CLIP_GROOVE_D = 5.6                # 5.6 mm core (5.8 MPa shear at 200 Nmm stall -> 5x PETG safety factor)
+REAR_CLIP_T = 2.3                       # axial thickness of orange PETG snap-in rear_axle_clip
 REAR_THRUST_Y = (99.15, 100.35)         # 1.2 mm thrust collar (0.15 mm axial play to bushing face at |Y| = 99.0)
 REAR_THRUST_OD = 14.5
 REAR_HUB_HEX_AF = 12.0                  # integral wheel drive hex on outboard end of half-shaft
@@ -370,7 +374,7 @@ REAR_PROW_X = (-38.0, -26.5)            # rear bumper bulkhead (+2.8 mm clear of
 REAR_HOOP_TOP_Z = 70.0                  # flush with 70.0 mm white cabin roof peak
 REAR_BUMPER_X = (-55.0, -28.3)          # reused front bumper STL rotated 180 deg about Z (leads 50 mm tire by 5 mm)
 
-# --- Tub (car frame; 100% UNCHANGED from RC-car) ---
+# --- Tub (car frame; widened across the central battery bay for generous holder & wire room) ---
 TUB_HALF_X = 79.7                       # 0.3 mm clearance to modules at x_car = +-80.0
 TUB_BOTTOM_Z = -20.0
 TUB_TOP_Z = 18.0
@@ -381,16 +385,18 @@ DOVETAIL_NECK = 8.0
 DOVETAIL_DEPTH = 5.0
 DOVETAIL_TOP_Z = 12.0
 
-# --- Shell (car frame; 100% UNCHANGED from RC-car) ---
+# --- Shell (car frame; matches widened tub seamlessly across x = [-80, +80]) ---
 SHADOW_GAP = 2.0
 SHELL_BASE_Z = TUB_TOP_Z + SHADOW_GAP
 SHELL_WALL = 1.6
 SHELL_TAIL_T = 3.4                      # tail opening bead: first layer of 160 mm tall print
 # (x, base half-width, roof half-width, roof z, roof edge radius)
+# Widened to 51.5 mm half-width (103 mm outer / 99 mm inner) at battery bay centre,
+# tapering back to 36.0 mm at x = +-80.0 so front & rear module seams stay unchanged.
 BODY_STATIONS = ((-80.0, 36.0, 26.0, 50.0, 10.0),
-                 (-42.0, 44.0, 31.0, 65.5, 12.0),
-                 (0.0, 44.0, 30.0, 70.0, 12.0),
-                 (42.0, 44.0, 27.0, 58.5, 12.0),
+                 (-42.0, 49.0, 34.5, 65.5, 12.0),
+                 (0.0, 51.5, 35.5, 70.0, 12.0),
+                 (42.0, 49.0, 31.0, 58.5, 12.0),
                  (80.0, 36.0, 24.0, 38.0, 9.0))
 WINDOW_XZ = ((-46.0, 28.0), (40.0, 28.0), (13.0, 55.0), (-34.0, 55.0))
 WINDOW_R = R_LARGE

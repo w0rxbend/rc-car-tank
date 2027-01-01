@@ -80,7 +80,7 @@ def test_the_check_can_fail(rest):
 MOVING = (
     "c_hub", "lower_arm", "upper_arm", "tie_rod", "shock_rod", "shock_spring", "shock_tube", "front_upright",
     "rear_gearbox_body", "rear_gearbox_cover", "n20_motor",
-    "rear_trailing_arm_left", "rear_trailing_arm_right",
+    "rear_trailing_arm_left", "rear_trailing_arm_right", "rear_axle_clip",
 )
 PIVOTS = {
     ("lower_arm", "front_module"), ("lower_arm", "front_skid_plate"),

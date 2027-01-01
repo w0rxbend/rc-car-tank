@@ -5,17 +5,17 @@
 | Area | Choice | State |
 |---|---|---|
 | Drive | 2WD RWD live axle, 1x 1218 right-angle N20 (3 V, 30 RPM) + 2-stage printed PETG step-up gearbox (`32x16` 4.00:1 default; `30x18` / `34x14` swappable) | Modelled |
-| Rear axle | Locked spool (no differential), two-piece 7 mm hex PETG half-shafts + 12 mm greased PETG sleeves/bushings | Modelled |
+| Rear axle | Locked spool (no differential), two-piece 7 mm hex PETG half-shafts + 12 mm greased PETG sleeves/bushings + orange snap-in `rear_axle_clip` retention | Modelled |
 | Front corners | Free-wheeling double wishbone on 2x 6804Z (20 x 32 x 7 mm) steel ball bearings | Modelled |
 | Steering | Front SG90 servo with TPU servo saver in the rack | Modelled |
 | Suspension | Front double wishbone (+14 / -7 mm) and rear trailing-arm live axle (+14 / -7.45 mm), shared TPU shocks on all 4 corners | Modelled |
 | Wheels | 100 x 44 mm crawler tires (`88x40` fallback), 260 mm wheelbase, 210 mm track | Modelled |
-| Battery | 4x 18650 Li-ion (NCR18650B), 4S | Decided |
+| Battery | 4x 18650 Li-ion (NCR18650B), 4S (widened 94–99 mm inner battery bay) | Decided |
 | MCU | ESP32-S3, 44-pin dev board | Decided |
 | Motor driver | 1x DRV8833 (both H-bridges paralleled for the single 3 V N20 motor) | Decided |
 | Power rails | Dedicated 3.2–3.3 V buck for DRV8833 + 3 V N20 motor; separate 5.0 V buck for ESP32-S3 + SG90 | Decided |
 | Fasteners | 59 total, 100% M3 button-head (38x M3x12, 16x M3x20, 5x M3x30; zero M2, single 2.0 mm hex key) | Modelled |
-| Printer | Bambu Lab A1 mini, 180 x 180 x 180 mm; all 53 STLs <= 170 mm including 5 mm brim | Verified in CAD |
+| Printer | Bambu Lab A1 mini, 180 x 180 x 180 mm; all 54 STLs <= 170 mm including 5 mm brim | Verified in CAD |
 | Radio | ESP-NOW (`car` and `controller` ESP-IDF apps) | Decided (not started) |
 | Tools | CadQuery (`uv` + `pytest`), ESP-IDF (planned), C++ host test harness (planned) | Decided |
 

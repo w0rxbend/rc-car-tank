@@ -79,7 +79,8 @@ def test_no_static_interference_between_all_parts_and_screws(static_assembly):
 def test_driveline_rotates_cleanly_at_multiple_motor_angles():
     """Spinning the motor turns all 3 gears, half-shafts, sleeves & rims without hitting static parts."""
     static_names = ("rear_gearbox_body", "rear_gearbox_cover", "left/rear_trailing_arm_left",
-                    "right/rear_trailing_arm_right", "left/rear_bushing", "right/rear_bushing")
+                    "right/rear_trailing_arm_right", "left/rear_bushing", "right/rear_bushing",
+                    "left/rear_axle_clip", "right/rear_axle_clip")
     rotating_names = ("gear_stage1_drive", "compound_laygear", "gear_stage2_output",
                       "left/rear_half_shaft_left", "right/rear_half_shaft_right",
                       "left/rear_axle_sleeve", "right/rear_axle_sleeve",
@@ -182,6 +183,11 @@ def test_half_shaft_spool_and_wheel_hex_engagement(static_assembly):
     assert overlap(gears.rot_y_ccw(parts["left/rear_half_shaft_left"], 15.0), spool) > 2.0
     assert overlap(gears.rot_y_ccw(parts["right/rear_half_shaft_right"], 15.0), spool) > 2.0
     assert overlap(gears.rot_y_ccw(parts["left/rear_half_shaft_left"], 15.0), parts["left/rear_rim"]) > 5.0
+    # Positive axial retention: pulling either half-shaft outward must catch on its orange rear_axle_clip!
+    assert overlap(parts["left/rear_half_shaft_left"].translate((0.0, 2.0, 0.0)), parts["left/rear_axle_clip"]) > 2.0
+    assert overlap(parts["right/rear_half_shaft_right"].translate((0.0, -2.0, 0.0)), parts["right/rear_axle_clip"]) > 2.0
+    assert overlap(parts["left/rear_axle_clip"].translate((0.0, 1.0, 0.0)), parts["left/rear_trailing_arm_left"]) > 2.0
+    assert overlap(parts["right/rear_axle_clip"].translate((0.0, -1.0, 0.0)), parts["right/rear_trailing_arm_right"]) > 2.0
 
 
 def test_motor_slides_into_pocket_without_cover():

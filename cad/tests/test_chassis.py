@@ -105,7 +105,7 @@ def test_electronics_inventory():
 def test_body_is_one_line():
     for st in p.BODY_STATIONS:
         assert c.body_half_width(st[0]) == pytest.approx(st[1])
-    assert max(c.body_half_width(x) for x in range(-80, 81)) < 45
+    assert 51.0 <= max(c.body_half_width(x) for x in range(-80, 81)) <= 52.0
     for x in (-70, -20, 40, 65):
         t = c.tub().intersect(box(x, x + .1, -60, 60, 5, 6)).val().BoundingBox().ymax
         s = c.shell().intersect(box(x, x + .1, -60, 60, p.SHELL_BASE_Z, p.SHELL_BASE_Z + .1)).val().BoundingBox().ymax

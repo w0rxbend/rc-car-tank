@@ -68,7 +68,8 @@ SHELF_X = 44.0                  # upper wall of the power sled: over the wires, 
 FUSE = (8.0, 28.0, 8.0)         # MEASURE, inline holder
 USB_X = (45.5, 69.0)
 OPEN_Z = 0.75                   # strap, switch and shell buttons sit on one line
-SWITCH_X, SWITCH_Y = -56.0, 39.0        # panel face; flat, because a rocker switch cannot sit on the curved flank
+SWITCH_X = -56.0
+SWITCH_INSET = 3.1              # switch flat panel sunk 3.1 mm inside curved flank at SWITCH_X
 SLAT_Z, SLAT_T, SLAT_D = (26.0, 32.0, 38.0, 44.0), 2.0, 2.4      # tail grille, printed flat on the bed
 STOP_Y = tuple((a + b) / 2 for a, b in zip(p.BATTERY_CELL_Y, p.BATTERY_CELL_Y[1:]))
 MOTOR_WIRE_NOTCH = (8.0, 6.0)   # width (Y), height (Z) rear motor-wire exit notch on power_sled
@@ -160,6 +161,9 @@ def _station(xq):
 def body_half_width(x):
     """Outer half width of the tub and of the shell base at car x."""
     return float(_station(x)[0])
+
+
+SWITCH_Y = round(body_half_width(SWITCH_X) - SWITCH_INSET, 1)   # flat rocker-switch panel face (follows wider tub)
 
 
 def _plan(inset, half_x, z0, z1):
@@ -567,25 +571,33 @@ def _rear_hoop():
     inner_lug = _cy(ux, uz, lr, 38.5, REAR_SHOCK_Y0)
     outer_lug = _cy(ux, uz, lr, REAR_SHOCK_Y1, REAR_SHOCK_END_Y)
 
-    # Forward 45-deg wing at x = 56.0..60.0 (forward of shock eye & tube): grows from bed z = 41.0 at 45 deg
-    wing_y0, wing_y1 = 41.5, 43.5
+    # Forward 45-deg wing at x = 56.0..59.6 (forward of shock eye & tube): grows from bed z = 41.0 at 45 deg
+    wing_y0, wing_y1 = 42.0, 44.0
     wing_pts = [(wing_y0, z0), (wing_y1, z0), (REAR_SHOCK_END_Y, z0 + REAR_SHOCK_END_Y - wing_y1),
                 (REAR_SHOCK_END_Y, uz + lr), (REAR_SHOCK_Y1, uz + lr), (REAR_SHOCK_Y1, uz - lr),
                 (wing_y0, z0 + 14.0)]
-    wing = _yz(wing_pts, 56.0, 60.0)
-    # Tie wing base cleanly to side rail at z = 41.0..45.0 (convex outline, clear of shock tube & shell removal)
+    wing = _yz(wing_pts, 56.0, 59.6)
+    # Tie wing base cleanly to side rail at z = 41.0..45.0 (convex outline, clear of shock tube & wider tub/shell)
     wing_root = _xy([(50.0, by0), (REAR_SHADOW_X, by0), (REAR_SHADOW_X, wing_y0),
-                     (60.0, wing_y0), (60.0, wing_y1), (53.0, wing_y1), (50.0, by1)], z0, z1)
-    # Connect forward wing into outer lug and inner hoop above z = 59.5 (Y >= 40.5 clears tub drop-in at x_car = -75)
-    fwd_bridge = _box(ux, 59.8, REAR_SHOCK_Y1, REAR_SHOCK_END_Y, uz - lr, uz + lr)
-    inner_tie = _box(52.0, 59.8, 40.5, REAR_SHOCK_Y0, uz - lr, uz + lr).intersect(
-        _yz([(40.5, 55.0), (REAR_SHOCK_Y0, 55.0), (REAR_SHOCK_Y0, zt), (40.5, zt)], 50.0, 62.0))
+                     (59.6, wing_y0), (59.6, wing_y1), (53.0, wing_y1), (50.0, by1)], z0, z1)
+    # Connect forward wing into outer lug and inner hoop above z = 59.5 (Y >= 41.0 clears wider tub drop-in at x_car = -75)
+    fwd_bridge = _box(ux, 59.6, REAR_SHOCK_Y1, REAR_SHOCK_END_Y, uz - lr, uz + lr)
+    inner_tie = _box(52.0, 59.6, 41.0, REAR_SHOCK_Y0, uz - lr, uz + lr).intersect(
+        _yz([(41.0, 55.0), (REAR_SHOCK_Y0, 55.0), (REAR_SHOCK_Y0, zt), (41.0, zt)], 50.0, 62.0))
 
-    # Aft top bridge tying outer lug back into inner hoop over the rear quadrant (6.4 mm bridge across clevis gap)
+    # Aft top bridge tying outer lug back into inner hoop smoothly (chamfered crown matching front hoop style)
     aft_bridge = _box(42.0, ux - lr - .2, 38.5, REAR_SHOCK_END_Y, uz, zt).union(
         _box(42.0, ux, REAR_SHOCK_Y1, REAR_SHOCK_END_Y, uz, uz + lr))
 
     part = hoop.union(inner_lug).union(outer_lug).union(wing).union(wing_root).union(fwd_bridge).union(inner_tie).union(aft_bridge)
+    # Soften the upper outer crown edges so the rear hoops echo the clean front hoop finish
+    part = part.intersect(
+        _yz([(0.0, 0.0), (REAR_SHOCK_END_Y, 0.0), (REAR_SHOCK_END_Y, zt - 2.0),
+             (REAR_SHOCK_END_Y - 2.0, zt), (0.0, zt)], 25.0, 65.0)
+    )
+    part = part.intersect(
+        _xz([(25.0, 0.0), (62.0, 0.0), (62.0, zt - 3.5), (56.0, zt), (42.0, zt), (25.0, zt - 10.0)], 0.0, 65.0)
+    )
     # Keep clevis slot (|Y| = 46.8..53.2) completely clear around the shock eye and down-aft shock path
     eye_slot = _cy(ux, uz, lr + .4, REAR_SHOCK_Y0, REAR_SHOCK_Y1).union(
         _box(ux - 10.0, ux + lr + .4, REAR_SHOCK_Y0, REAR_SHOCK_Y1, z0 - 1, uz))
@@ -690,11 +702,13 @@ def tub():
     lip = _xz([(PAD_X + .5, cz), (PAD_X - 1, cz), (PAD_X - 1, cz + .6), (PAD_X + .5, cz + 2.1)], p.JOINT_Y - 6, p.JOINT_Y + 6)
     joint = joint.union(_both(lip)).intersect(solid)
     s = s.union(joint).union(joint.rotate((0, 0, 0), (0, 0, 1), 180))
-    # Strap anchors
-    pad = _box(-12, 12, 40.2, 43, FLOOR_Z - .5, 10).union(_yz([(40.2, 10), (43, 12.8), (43, 10)], -12, 12))
+    # Strap anchors (parameterized from mid-tub half-width so wider battery bays stay flush)
+    w0 = body_half_width(0.0)
+    pad = _box(-12, 12, w0 - 3.8, w0 - 1.0, FLOOR_Z - .5, 10).union(
+        _yz([(w0 - 3.8, 10), (w0 - 1.0, 12.8), (w0 - 1.0, 10)], -12, 12))
     s = s.union(_both(pad).intersect(solid))
-    s = s.cut(_both(_box(-8.3, 8.3, 42.1, 50, OPEN_Z - 5.75, OPEN_Z + 5.75).edges("|Y").fillet(p.R_SMALL)))
-    s = s.cut(_both(_opening(0, 16.6, 11.5))).cut(_both(_box(-8, 8, 30, 50, .8, 5.5)))
+    s = s.cut(_both(_box(-8.3, 8.3, w0 - 1.9, w0 + 6.0, OPEN_Z - 5.75, OPEN_Z + 5.75).edges("|Y").fillet(p.R_SMALL)))
+    s = s.cut(_both(_opening(0, 16.6, 11.5))).cut(_both(_box(-8, 8, w0 - 14.0, w0 + 6.0, .8, 5.5)))
     # Module joints (symmetric at x_car = +-80.0; both front_module and rear_module mate identically)
     nk, hd, c = p.DOVETAIL_NECK / 2, p.DOVETAIL_NECK / 2 + p.DOVETAIL_DEPTH / 2, .2
     cut = None
@@ -720,11 +734,11 @@ def tub():
         _opening((x0 + x1) / 2, x1 - x0, 20, 21.3).mirror("XZ"))
     # The switch gets a flat panel, sunk into the curved flank
     sx, sz = p.SWITCH
-    pad = _box(SWITCH_X - sx / 2 - 3.5, SWITCH_X + sx / 2 + 3.5, SWITCH_Y - 1.8, 50, OPEN_Z - sz / 2 - 3.5, OPEN_Z + sz / 2 + 3.5)
+    pad = _box(SWITCH_X - sx / 2 - 3.5, SWITCH_X + sx / 2 + 3.5, SWITCH_Y - 1.8, 60, OPEN_Z - sz / 2 - 3.5, OPEN_Z + sz / 2 + 3.5)
     s = s.union(pad.intersect(solid))
-    s = s.cut(_box(SWITCH_X - sx / 2 - 2, SWITCH_X + sx / 2 + 2, SWITCH_Y, 60, OPEN_Z - sz / 2 - 1.5, OPEN_Z + sz / 2 + 1.5)
+    s = s.cut(_box(SWITCH_X - sx / 2 - 2, SWITCH_X + sx / 2 + 2, SWITCH_Y, 65, OPEN_Z - sz / 2 - 1.5, OPEN_Z + sz / 2 + 1.5)
               .edges("|Y").fillet(p.R_SMALL))
-    s = s.cut(_box(SWITCH_X - sx / 2, SWITCH_X + sx / 2, 30, 60, OPEN_Z - sz / 2, OPEN_Z + sz / 2))
+    s = s.cut(_box(SWITCH_X - sx / 2, SWITCH_X + sx / 2, 30, 65, OPEN_Z - sz / 2, OPEN_Z + sz / 2))
     return s
 
 
@@ -808,9 +822,11 @@ def shell():
 
 @lru_cache(None)
 def battery_strap():
+    """Orange TPU strap parameterized from mid-tub half-width so it hooks cleanly into the widened tub."""
+    w0 = body_half_width(0.0)
     z = FLOOR_Z + p.BATTERY[2] + .1
-    half = [(-1.5, 42.3), (-1.5, 44.2), (3, 44.2), (3, 41.6), (z + 2, 40.4)]
-    low = [(z, 39.2), (1, 40.2), (1, 42.3)]
+    half = [(-1.5, w0 - 1.7), (-1.5, w0 + 0.2), (3, w0 + 0.2), (3, w0 - 2.4), (z + 2, w0 - 3.6)]
+    low = [(z, w0 - 4.8), (1, w0 - 3.8), (1, w0 - 1.7)]
     top = [(y, zz) for zz, y in half]
     bot = [(y, zz) for zz, y in low]
     pts = top + [(-y, zz) for y, zz in reversed(top)] + [(-y, zz) for y, zz in reversed(bot)][0:] + bot
@@ -864,7 +880,7 @@ def power_sled():
     # 8x6 mm rear motor-wire exit notch through the rear edge of the 3.2V motor buck shelf (aligned with tub rear wire slot)
     nw, nh = MOTOR_WIRE_NOTCH
     s = s.cut(_box(a - 1, a + 1.45, -nw / 2, nw / 2, levels[0] + t - nh + 2.0, levels[0] + t + 2.0 + .5))
-    return s.cut(_box(a - 1, c - t - .4, 20.5, 40, OPEN_Z - 10.8, OPEN_Z + 10.8))      # rocker switch body
+    return s.cut(_box(a - 1, c - t - .4, 20.5, 60, OPEN_Z - 10.8, OPEN_Z + 10.8))      # rocker switch body
 
 
 # --- bought-part dummies and assembly ----------------------------------------

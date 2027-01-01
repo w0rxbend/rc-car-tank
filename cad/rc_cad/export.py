@@ -324,6 +324,7 @@ def _gearbox_open_items():
         "rear_half_shaft_right",
         "rear_axle_sleeve",
         "rear_bushing",
+        "rear_axle_clip",
     }
     tint = {
         **GEAR_TINT,
@@ -361,6 +362,7 @@ def _gearbox_section_items():
         "rear_half_shaft_right": "light",
         "rear_axle_sleeve": "metal",
         "rear_bushing": "blue",
+        "rear_axle_clip": "orange",
     }
     source = [
         (n, c, s) for n, c, s in rd.rear_axle_parts(0.0, 0.0) if car.base(n) not in skip

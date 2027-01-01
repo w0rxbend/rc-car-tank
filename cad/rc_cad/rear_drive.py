@@ -390,6 +390,9 @@ def rear_trailing_arm_left():
     body = body.cut(cyl(13.0, by0 - 0.1, b0 + 0.5))
     body = body.cut(cyl(BUSH_PRESS_ID, b0, by1 + 1.0))
 
+    # Neutral-axis (-X) slot for snap-in rear_axle_clip: leaves top/bottom bending fibers of the axle tube intact.
+    body = body.cut(block((-15.0, 5.5), p.REAR_CLIP_SLOT_Y, (-5.5, 5.5)))
+
     # 2x M3x20 flange clear holes.
     for cx, cz in FLANGE_BOLTS:
         body = body.cut(cyl(p.M3_CLEAR, y_fl - 1.0, y_fl1 + 1.0, x=cx, z=cz))
@@ -405,28 +408,52 @@ def rear_trailing_arm_right():
 # --- Half-shafts, journal sleeves & greased PETG bushings -----------------------
 
 def _half_shaft(side):
-    """Horizontally-printed hex half-shaft (side = +1 left, -1 right)."""
+    """Horizontally-printed hex half-shaft (side = +1 left, -1 right) with 5.6 mm clip retention groove."""
     t0, t1 = p.REAR_THRUST_Y        # (99.15, 100.35)
     h0, h1 = p.REAR_HUB_Y           # (100.35, 108.35)
+    g0, g1 = p.REAR_CLIP_GROOVE_Y   # (71.7, 74.3)
     if side > 0:
         s_y0, s_y1 = p.REAR_AXLE_SPLIT_Y + SPLIT_GAP, t0
         th_y = (t0, t1)
         hub_y = (h0, h1)
         pilot_y = (AXLE_PILOT_Y_IN, h1 + 1.0)
+        gr_y = (g0, g1)
     else:
         s_y0, s_y1 = -t0, p.REAR_AXLE_SPLIT_Y - SPLIT_GAP
         th_y = (-t1, -t0)
         hub_y = (-h1, -h0)
         pilot_y = (-h1 - 1.0, -AXLE_PILOT_Y_IN)
+        gr_y = (-g1, -g0)
 
     shaft = hex_prism(p.REAR_AXLE_HEX_AF, s_y0, s_y1)
+    # Recessed 5.6 mm round groove keeps outer envelope <= 7.0 AF so rear_axle_sleeve slides straight over it.
+    groove_cut = cyl(12.0, *gr_y).cut(cyl(p.REAR_CLIP_GROOVE_D, gr_y[0] - 0.1, gr_y[1] + 0.1))
+
     thrust = cyl(p.REAR_THRUST_OD, *th_y)
     hub = hex_prism(p.REAR_HUB_HEX_AF, *hub_y)
-    body = shaft.union(thrust).union(hub)
+    body = shaft.cut(groove_cut).union(thrust).union(hub)
     # Lead-in chamfers on the outer hex tips for easy engagement.
     body = body.faces(">Y" if side > 0 else "<Y").chamfer(0.4)
     body = body.faces("<Y" if side > 0 else ">Y").chamfer(0.4)
     return body.cut(cyl(p.M3_PILOT, *pilot_y))
+
+
+def rear_axle_clip():
+    """Orange PETG snap-in axial retention C-clip (qty=2, |Y|=71.85..74.15).
+
+    Snaps radially from -X through the neutral-axis axle-tube slot onto the half-shaft's 5.6 mm groove,
+    positively locking each rear wheel and half-shaft against pulling outward while spinning freely.
+    """
+    ym = sum(p.REAR_CLIP_GROOVE_Y) / 2.0        # 73.0 mm
+    y0, y1 = ym - p.REAR_CLIP_T / 2.0, ym + p.REAR_CLIP_T / 2.0
+    # Outer U-body fits snugly inside the +-5.5 mm tube slot (Z = -5.2..+5.2), with a small rear pull tab at -X.
+    outer = block((-11.2, 4.9), (y0, y1), (-5.2, 5.2)).edges("|Y").fillet(1.4)
+    # Running bore clears 5.6 mm groove by 0.25 mm/side; snap mouth opens toward +X (5.0 mm wide -> 0.3 mm snap/arm).
+    bore = cyl(p.REAR_CLIP_GROOVE_D + 0.50, y0 - 1.0, y1 + 1.0)
+    mouth = (cq.Workplane("XZ", origin=(0.0, y0 - 1.0, 0.0))
+             .polyline([(0.0, -2.5), (2.7, -2.5), (5.3, -4.0), (5.3, 4.0), (2.7, 2.5), (0.0, 2.5)])
+             .close().extrude(-(p.REAR_CLIP_T + 2.0)))
+    return outer.cut(bore).cut(mouth)
 
 
 def rear_half_shaft_left():
@@ -554,6 +581,7 @@ def rear_axle_parts(bump=0.0, motor_deg=0.0):
 
     sleeve = _part(rear_axle_sleeve)
     bushing = _part(rear_bushing)
+    clip = _part(rear_axle_clip)
     rim = _part(rear_rim)
     washer = _part(rear_hub_washer)
 
@@ -574,6 +602,8 @@ def rear_axle_parts(bump=0.0, motor_deg=0.0):
         ("right/rear_axle_sleeve", MATERIAL["rear_axle_sleeve"][1], rot_y_ccw(sleeve.mirror("XZ"), out_deg)),
         ("left/rear_bushing", MATERIAL["rear_bushing"][1], bushing),
         ("right/rear_bushing", MATERIAL["rear_bushing"][1], bushing.mirror("XZ")),
+        ("left/rear_axle_clip", MATERIAL["rear_axle_clip"][1], clip),
+        ("right/rear_axle_clip", MATERIAL["rear_axle_clip"][1], clip.mirror("XZ")),
         ("left/rear_rim", MATERIAL["rear_rim"][1],
          rot_y_ccw(rim.translate((0.0, HALF_TRACK, 0.0)), out_deg)),
         ("right/rear_rim", MATERIAL["rear_rim"][1],
@@ -622,6 +652,7 @@ PRINTED = {
     "rear_half_shaft_right": rear_half_shaft_right,
     "rear_axle_sleeve": rear_axle_sleeve,
     "rear_bushing": rear_bushing,
+    "rear_axle_clip": rear_axle_clip,
     "rear_rim": rear_rim,
     "rear_hub_washer": rear_hub_washer,
 }
@@ -634,10 +665,11 @@ PRINT_POSE = {
     "rear_half_shaft_right": on_bed,
     "rear_axle_sleeve": _y_up,
     "rear_bushing": _y_up,
+    "rear_axle_clip": _y_up,
     "rear_rim": _y_down,
     "rear_hub_washer": _y_down,
 }
-MATERIAL = {n: ("PETG", "charcoal") for n in PRINTED}
+MATERIAL = {n: ("PETG", "charcoal") for n in PRINTED} | {"rear_axle_clip": ("PETG", "orange")}
 QTY = {
     "rear_gearbox_body": 1,
     "rear_gearbox_cover": 1,
@@ -647,6 +679,7 @@ QTY = {
     "rear_half_shaft_right": 1,
     "rear_axle_sleeve": 2,
     "rear_bushing": 2,
+    "rear_axle_clip": 2,
     "rear_rim": 2,
     "rear_hub_washer": 2,
 }

@@ -2,7 +2,7 @@
 
 A 3D-printed RWD off-road buggy driven by a single 1218 right-angle N20 gearmotor (3 V, 30 RPM) through a 2-stage printed PETG step-up spur gearbox on a trailing-arm live rear axle, with 6804Z ball-bearing front corners, shared TPU shock absorbers, and front servo steering. Only the motor, two front bearings, servo, electronics, battery, wiring and M3 screws are bought.
 
-**Status:** the whole car is modelled and checked in CAD (53 printable STLs fit the A1 mini, zero static or dynamic overlaps across 11 poses, assembly order and hex-key reach verified). Firmware and host tests are not started yet. **Nothing has been printed or bench-tested on hardware yet.**
+**Status:** the whole car is modelled and checked in CAD (54 printable STLs fit the A1 mini, zero static or dynamic overlaps across 11 poses, assembly order and hex-key reach verified). Firmware and host tests are not started yet. **Nothing has been printed or bench-tested on hardware yet.**
 
 ![Car](docs/img/car_hero.png)
 
@@ -14,8 +14,8 @@ A 3D-printed RWD off-road buggy driven by a single 1218 right-angle N20 gearmoto
 | Suspension | Front double wishbone (+14 / -7 mm) and rear trailing-arm live axle (+14 / -7.45 mm), shared TPU shocks |
 | Ground clearance | Chassis 27.6 mm at rest (13.6 mm at +14 mm bump); rear gearbox pod 37.0 mm at rest (34.25 mm at +14 mm bump) |
 | Speed (no-load) | 0.63 m/s at 120 RPM on 100 mm tires (`32x16`); 0.44 m/s (`30x18`) to 0.93 m/s (`34x14`) |
-| Mass | 1391 g estimate (965 g printed + 61 g screws + 365 g bought; under 1400 g limit, 1.25 kg target) |
-| Printer | Bambu Lab A1 mini (180 x 180 x 180 mm); all 53 STLs fit <= 170 mm including 5 mm brim |
+| Mass | 1399 g estimate (973 g printed + 61 g screws + 365 g bought; under 1400 g limit, 1.25 kg target) |
+| Printer | Bambu Lab A1 mini (180 x 180 x 180 mm); all 54 STLs fit <= 170 mm including 5 mm brim |
 | Screws | 59 total, 100% M3 button-head (38x M3x12, 16x M3x20, 5x M3x30; zero M2, single 2.0 mm hex key) |
 
 ![Low front view](docs/img/car_low.png)

@@ -19,7 +19,7 @@ uv run python -m rc_cad.web                              # generates viewer/mode
 | [`params.py`](rc_cad/params.py) | All shared dimensions, `RC_GEAR` and `RC_TIRE` selectors, `MEASURE` list |
 | [`front_corner.py`](rc_cad/front_corner.py) | Front 6804Z free-wheel corner (`front_upright`, `spindle_cap`, `front_rim`, `front_hub_cap`), shared `tire` and `rim_ring`, `bench_fork`, `coupon_bearing` |
 | [`gears.py`](rc_cad/gears.py) | 2-stage involute spur gear generator, all 3 `RC_GEAR` presets, `coupon_gear_mesh` |
-| [`rear_drive.py`](rc_cad/rear_drive.py) | Live rear axle: gearbox pod and removable cover, trailing arms, hex half-shafts, sleeves, bushings, `rear_rim`, `rear_hub_washer`, rear kinematics |
+| [`rear_drive.py`](rc_cad/rear_drive.py) | Live rear axle: gearbox pod and removable cover, trailing arms, hex half-shafts, sleeves, bushings, `rear_axle_clip`, `rear_rim`, `rear_hub_washer`, rear kinematics |
 | [`suspension.py`](rc_cad/suspension.py) | Front C-hub, wishbones, steering rack/saver/horn, shared TPU shock (front and rear), rear shock placement, coupons |
 | [`chassis.py`](rc_cad/chassis.py) | Front and rear modules, shock decks, skid plates, `rear_bumper_clip`, white nose, bumpers, tub, shell, battery strap, sleds |
 | [`car.py`](rc_cad/car.py) | Whole-car assembly, all 59 M3 screws, exploded view, mass estimate |
@@ -28,7 +28,7 @@ uv run python -m rc_cad.web                              # generates viewer/mode
 | `export.py` | STL/STEP export and studio renders |
 | `web.py` | Mesh and kinematics exporter for the interactive 3D viewer (`viewer/model.js`) |
 
-The tests check that all 53 printed parts (46 unique on-car STLs + 7 test fixtures) are single valid solids and fit the Bambu Lab A1 mini (`<= 170 mm` including a 5 mm brim), that nothing overlaps on the whole car across 11 suspension/steering poses (screws and electronics envelopes included), that wheel-to-body (`>= 3.0 mm`) and moving-part-to-body (`>= 1.5 mm`) clearances hold, that the 6804 bearing races are strictly isolated, that all 3 gear presets mesh without interference across rotation angles, and that the [assembly order](../docs/design/spec.md#15-assembly-order) and tool paths are clear. They do not verify real filament strength or print quality beyond hand formulas.
+The tests check that all 54 printed parts (47 unique on-car STLs + 7 test fixtures) are single valid solids and fit the Bambu Lab A1 mini (`<= 170 mm` including a 5 mm brim), that nothing overlaps on the whole car across 11 suspension/steering poses (screws and electronics envelopes included), that wheel-to-body (`>= 3.0 mm`) and moving-part-to-body (`>= 1.5 mm`) clearances hold, that the 6804 bearing races are strictly isolated, that all 3 gear presets mesh without interference across rotation angles, that the orange `rear_axle_clip` positively locks both rear half-shafts axially, and that the [assembly order](../docs/design/spec.md#15-assembly-order) and tool paths are clear. They do not verify real filament strength or print quality beyond hand formulas.
 
 ## Gear and tire presets
 
@@ -89,7 +89,7 @@ Each front wheel runs on a bought **6804Z / 6804ZZ** steel ball bearing (`20 x 3
 
 ![Rear 2-stage step-up gearbox (cross-section)](../docs/img/gearbox_section.png)
 
-- **Print settings:** print all three gears (`gear_stage1_drive`, `compound_laygear`, `gear_stage2_output`), both half-shafts (`rear_half_shaft_left`, `rear_half_shaft_right`), `rear_axle_sleeve`, `rear_bushing` and `rear_hub_washer` at **100% infill** in PETG. Print `rear_axle_sleeve` and `rear_bushing` vertically at **0.12 mm layers** so the 12 mm journal runs smoothly. `compound_laygear` prints big-gear-down with zero overhangs; all gears include a 0.35 mm bottom chamfer for elephant's-foot relief.
+- **Print settings:** print all three gears (`gear_stage1_drive`, `compound_laygear`, `gear_stage2_output`), both half-shafts (`rear_half_shaft_left`, `rear_half_shaft_right`), `rear_axle_sleeve`, `rear_bushing`, `rear_axle_clip` and `rear_hub_washer` at **100% infill** in PETG. Print `rear_axle_sleeve` and `rear_bushing` vertically at **0.12 mm layers** so the 12 mm journal runs smoothly. `compound_laygear` prints big-gear-down with zero overhangs; all gears include a 0.35 mm bottom chamfer for elephant's-foot relief.
 - **Lubrication:** apply a light coat of silicone or PTFE grease to the gear teeth, the layshaft M3x30 shank, and the 12 mm rear axle bushings/sleeves.
 - **Ratio swaps without teardown:** `rear_gearbox_cover` clears the left trailing-arm flange. Undo the 4x M3x12 cover screws and 1x M3x30 layshaft bolt, slide the cover `+8.5 mm` in `+Y` and lift straight up (`+Z`) between the rear module spars to swap gears without removing the wheels, trailing arms or tub.
 

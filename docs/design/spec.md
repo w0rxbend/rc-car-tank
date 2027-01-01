@@ -6,7 +6,7 @@
 
 ## 1. Idea
 
-One calm warm-white cabin and a small white nose on a dark charcoal chassis. **Orange is only an accent:** shock springs, thin wheel rings and the battery strap. The buggy character comes from big 100 x 44 mm crawler tires, exposed front double wishbones, open shock hoops, visible springs and an exposed rear live-axle gearbox, not from decoration. No logos, fake vents or stickers.
+One calm warm-white cabin and a small white nose on a dark charcoal chassis. **Orange is only an accent:** shock springs, thin wheel rings, the battery strap, and the rear half-shaft retention clips. The buggy character comes from big 100 x 44 mm crawler tires, exposed front double wishbones, open shock hoops, visible springs and an exposed rear live-axle gearbox, not from decoration. No logos, fake vents or stickers.
 
 ![Low front view](../img/car_low.png)
 
@@ -18,7 +18,7 @@ One calm warm-white cabin and a small white nose on a dark charcoal chassis. **O
 | Ground clearance (static / +14 mm bump) | Chassis skid 27.60 / 13.60 mm (tub 30.0 mm rest); rear gearbox pod 37.00 / 34.25 mm |
 | Drivetrain | RWD live axle: 1x 1218 right-angle N20 (3 V, 30 RPM) + 2-stage PETG step-up gearbox (`32x16` 4.00:1 default) |
 | Front corners | Free-wheeling double wishbone on 2x 6804Z (20 x 32 x 7 mm) steel ball bearings |
-| Mass | Target 1.25 kg (`MASS_TARGET`), limit < 1.40 kg; **estimate 1391.4 g**, see section 14 |
+| Mass | Target 1.25 kg (`MASS_TARGET`), limit < 1.40 kg; **estimate 1398.7 g**, see section 14 |
 | Top speed (no-load, 100 mm tires) | 0.628 m/s (`32x16`, 120 RPM); 0.436 m/s (`30x18`); 0.926 m/s (`34x14`) |
 | Fasteners | 59 total, 100% M3 button-head (zero M2, single 2.0 mm hex key) |
 
@@ -33,7 +33,7 @@ Front `front_upright`, `spindle_cap`, `c_hub`, `front_rim`, `front_hub_cap` and 
 
 ## 3. Architecture
 
-1. **Tub**, 159.4 mm long (`TUB_HALF_X = 79.7`), one piece, unchanged from the original buggy. No joint at mid-car where bending is highest. Symmetric dovetail sockets at `x_car = +-80.0` mate identically to both modules.
+1. **Tub**, 159.4 mm long (`TUB_HALF_X = 79.7`), one piece, widened across the central battery bay to **103.0 mm outer / 99.0 mm inner** width at `x = 0` (`98.0 / 94.0 mm` at `x = +-42 mm`) for generous 4S holder and side-wiring room while tapering smoothly back to `72.0 mm` (`+-36.0 mm`) at `x_car = +-80.0` so both module dovetail seams stay flush. No joint at mid-car where bending is highest.
 2. **Front axle module** (`front_module`, `front_shock_deck`, `front_skid_plate`, `servo_lid`): two transverse ribs, rack tunnel, captive upper/lower wishbone journals closed by the deck and skid, open side hoops so the SG90 lifts straight out, and a 45-degree white nose cowl.
 3. **Rear live-axle chassis module** (`rear_module`, `rear_shock_deck`, `rear_skid_plate`, `rear_bumper_clip`): shifted 10 mm rearward (`REAR_AXLE_X = -135.0`, 55 mm aft of the tub seam) to house the trailing-arm bay. Twin overhead bridge spars (`|Y| = 29.0..35.5`, `Z = 33.0..41.0`) leave `|Y| < 29.0` completely open for the swinging gearbox pod, while outboard clevises at `(48.0, +-50.0, -4.0)` carry the trailing arms and `rear_shock_deck` carries open shock hoops flush with the 70.0 mm roof peak.
 4. **Swinging rear live-axle unit:** `rear_gearbox_body` + independently removable `rear_gearbox_cover`, 1218 right-angle N20 motor, 3-gear 2-stage step-up train, bolted keyed left/right `rear_trailing_arm` axle tubes with 12 mm greased PETG bushings, and two horizontally-printed hex half-shafts driving locked-spool rear rims.
@@ -55,7 +55,7 @@ Front `front_upright`, `spindle_cap`, `c_hub`, `front_rim`, `front_hub_cap` and 
 
 ## 4. Printed parts
 
-All **53 printable STLs** (46 unique on-car parts = 72 printed parts on the car, plus 7 test fixtures) fit the Bambu Lab A1 mini (`<= 170 x 170 x 170 mm` **including a 5 mm brim**). STLs are already in print orientation.
+All **54 printable STLs** (47 unique on-car parts = 74 printed parts on the car, plus 7 test fixtures) fit the Bambu Lab A1 mini (`<= 170 x 170 x 170 mm` **including a 5 mm brim**). STLs are already in print orientation.
 
 Structural PETG parts use 3 walls (1.2 mm skin) and 15% infill; light parts (`tire`, `rim_ring`, `shell`, `bumper`, `servo_lid`, `signal_sled`, `power_sled`) use 2 walls (0.8 mm) and 10% infill; drivetrain, spring and rod parts marked **100% infill** print solid.
 
@@ -86,6 +86,7 @@ Structural PETG parts use 3 walls (1.2 mm skin) and 15% infill; light parts (`ti
 | `rear_half_shaft_right` | 1 | PETG, charcoal | Flat horizontally (120.0 mm), 100% infill |
 | `rear_axle_sleeve` | 2 | PETG, charcoal | Standing vertically, 0.12 mm layers, 100% infill |
 | `rear_bushing` | 2 | PETG, charcoal | Standing vertically, 0.12 mm layers, 100% infill (+ spares) |
+| `rear_axle_clip` | 2 | PETG, orange | Flat on its 2.3 mm face, 100% infill; snaps into axle-tube neutral-axis slot |
 | `rear_rim` | 2 | PETG, charcoal | Outboard face down; support under central hub only |
 | `rear_hub_washer` | 2 | PETG, charcoal | Flat, 100% infill |
 | `front_module` | 1 | PETG, charcoal | Skid side down |
@@ -185,6 +186,7 @@ Every gear uses module `m = 1.0 mm` (1.42 mm pitch tooth thickness, ~3.6 walls o
 - Two horizontally-printed PETG hex half-shafts meet inside the spool at `REAR_AXLE_SPLIT_Y = +11.70 mm` (`0.10 mm` split gap, **6.0 mm** hex engagement per side): `rear_half_shaft_left` (96.6 mm) and `rear_half_shaft_right` (120.0 mm).
 - Near each wheel, a vertically-printed `rear_axle_sleeve` (12.0 mm OD, 7.20 mm AF bore, 0.12 mm layers) slides onto the hex shaft and runs inside a greased `rear_bushing` (12.30 ID x 18.0 OD x 10.0 L) pressed into the trailing-arm boss at `|Y| = 89.0..99.0 mm` (11.0 mm cantilever to wheel centre `|Y| = 105.0 mm`).
 - Outboard of the 14.5 mm thrust collar (`|Y| = 99.15..100.35`, 0.15 mm axial play), an integral **12.0 mm AF drive hex** (`|Y| = 100.35..108.35`, 8.0 mm engagement) locks into `rear_rim`. A single recessed M3x20 screw through `rear_hub_washer` threads 14.85 mm into the half-shaft.
+- **Positive axial retention (`rear_axle_clip`):** each half-shaft carries a recessed `5.6 mm` diameter x `2.6 mm` wide groove at `|Y| = 71.7..74.3 mm` (outer envelope stays inside `7.0 mm` AF so `rear_axle_sleeve` slides right over it). Once seated, an orange PETG `rear_axle_clip` snaps in from behind (`-X`) through a `3.0 mm` neutral-axis slot in the axle tube (keeping the top/bottom bending fibers unbroken), letting the shaft spin freely while positively preventing either rear wheel or half-shaft from pulling outward.
 
 ### Tractive effort, drag and worm-gear protection
 
@@ -341,7 +343,7 @@ A hard front side hit should sacrifice a cheap wishbone or C-hub before the modu
 
 ## 12. Layout and 3 V / 5 V power
 
-- **Battery bay (centre of tub):** 4S 18650 holder (`<= 82 x 80 mm`) sits low on the floor, held by the orange TPU `battery_strap`. Low ribs stop 45 mm from centre, leaving **4 mm free at each end** (`BATTERY_WIRE`) for tabs and leads; small inter-cell stops locate the holder.
+- **Battery bay (centre of tub):** widened to **99.0 mm inner width** at mid-car (`94.0 mm` at `x = +-42 mm`) so any 4S 18650 holder (`78–86 mm` wide) plus side wire bundles drop in with generous breathing room, held down by the orange TPU `battery_strap`. Low ribs stop 45 mm from centre, leaving **4 mm free at each end** (`BATTERY_WIRE`) for tabs and leads; small inter-cell stops locate the nominal holder.
 - **Front bay (`signal_sled`):** ESP32-S3 across the car on the upper deck (USB-C ports accessible through the right tub slot), **1x DRV8833** centred on the lower floor with both H-bridges paralleled for the single rear motor.
 - **Rear bay (`power_sled`):** 4S BMS, inline 5 A fuse, and 1000 uF 16 V low-ESR bulk capacitor on the floor; **3.2 V motor buck** on the lower shelf (shifted `-Y` away from the rocker switch, with an 8 x 6 mm rear motor-wire exit notch aligned to the tub rear wire slot); **5.0 V logic & servo buck** on the upper shelf; rocker switch in the flat left tub panel.
 - **Airflow:** enters through open side windows and exits through the slatted rear tail grille (`>= 400 mm^2`).
@@ -357,7 +359,7 @@ Fasteners are black M3 button-head screws, recessed and symmetric, with none on 
 |---|---|
 | Warm white, matte | `shell`, `servo_lid` (nose) |
 | Charcoal | `tub`, front/rear modules, decks, skids, arms, `c_hub`, `front_upright`, `front_rim`, `rear_rim`, gearbox pod/cover/gears/half-shafts, sleds |
-| Orange | `shock_spring`, `saver_spring`, `rim_ring`, `battery_strap` |
+| Orange | `shock_spring`, `saver_spring`, `rim_ring`, `battery_strap`, `rear_axle_clip` |
 | Black TPU | `tire`, `bumper` |
 
 ## 14. Mass estimate
@@ -370,15 +372,15 @@ Calculated from CAD solid volumes (`car.py`) using PETG `1.27 g/cm^3`, TPU `1.21
 | Rims & caps | 2x `rear_rim` (77.2), 2x `front_rim` (66.1), 2x `front_hub_cap` (14.9), 2x `spindle_cap` (3.0), 2x `rear_hub_washer` (0.5) | 161.7 |
 | Front suspension & steering | 2x `c_hub` (21.4), 2x `front_upright` (17.1), 4x wishbones (35.6), 2x `tie_rod` (2.3), rack/carrier/saver/horn (11.3) | 87.6 |
 | Shared shocks (all 4) | 4x `shock_spring` (28.1), 4x `shock_tube` (14.0), 4x `shock_rod` (12.2) | 54.3 |
-| Rear live axle & gearbox | `rear_gearbox_body` (33.9), `rear_gearbox_cover` (7.8), 3x step-up gears (17.5), 2x trailing arms (36.7), 2x half-shafts (13.5), 2x sleeves (1.7), 2x bushings (3.4) | 114.6 |
-| Front & rear chassis modules | `front_module` (52.5), `rear_module` (50.5), `front_shock_deck` (32.1), `rear_shock_deck` (16.9), skids/clip/nose (21.9) | 173.9 |
-| Tub, shell, bumpers, sleds & strap | `tub` (84.0), `shell` (43.3), 2x `bumper` (32.5), `power_sled` (12.5), `signal_sled` (7.8), `battery_strap` (3.5) | 183.5 |
-| **Printed on-car subtotal** | **46 unique STLs, 72 parts** | **965.3** |
+| Rear live axle & gearbox | `rear_gearbox_body` (33.9), `rear_gearbox_cover` (7.8), 3x step-up gears (17.5), 2x trailing arms (36.9), 2x half-shafts (13.4), 2x sleeves (1.7), 2x bushings (3.4), 2x `rear_axle_clip` (0.7) | 115.3 |
+| Front & rear chassis modules | `front_module` (52.5), `rear_module` (50.5), `front_shock_deck` (32.1), `rear_shock_deck` (16.6), skids/clip/nose (21.9) | 173.5 |
+| Tub, shell, bumpers, sleds & strap | `tub` (87.5), `shell` (46.0), 2x `bumper` (32.5), `power_sled` (12.5), `signal_sled` (7.8), `battery_strap` (4.0) | 190.4 |
+| **Printed on-car subtotal** | **47 unique STLs, 74 parts** | **972.6** |
 | Fasteners | 59x M3 steel button-head screws (38x M3x12, 16x M3x20, 5x M3x30) | **61.1** |
 | Bought parts | 4x 18650 cells (195), holder (30), 1x 1218 N20 motor (14), 2x 6804Z bearings (32), 1x SG90 servo (9), ESP32/DRV8833/BMS/2x bucks (55), wiring/cap/fuse/switch (30) | **365.0** |
-| **Total car mass** | | **1391.4** |
+| **Total car mass** | | **1398.7** |
 
-Total mass stays under the **1400 g limit** on 100 x 44 mm crawler tires (141 g over the 1.25 kg target, driven mainly by the 100 mm tires and full-length bumpers). Switching to `RC_TIRE=88x40` saves ~60 g while adding +13.6% tractive force. Keep 3 walls on structural parts and 100% infill on all gears, half-shafts, sleeves and bushings.
+Total mass stays under the **1400 g limit** on 100 x 44 mm crawler tires (149 g over the 1.25 kg target, driven mainly by the 100 mm tires, full-length bumpers and wider battery bay). Switching to `RC_TIRE=88x40` saves ~60 g while adding +13.6% tractive force. Keep 3 walls on structural parts and 100% infill on all gears, half-shafts, sleeves, bushings and axle clips.
 
 ## 15. Assembly order
 
@@ -412,7 +414,7 @@ Total mass stays under the **1400 g limit** on 100 x 44 mm crawler tires (141 g 
 21. **Rear bumper and clip.** Slide the second TPU `bumper` (rotated 180 degrees) onto the rear T-rail from below and lock it with `rear_bumper_clip` (2x M3x12).
 22. **Rear skid plate.** Bolt `rear_skid_plate` under the front bulkhead of `rear_module` (2x M3x12).
 23. **Mount live axle.** Fit the left trailing arm into its clevis (1x M3x20 pivot), drop the assembled gearbox into the bay and bolt it to the left flange (2x M3x20), then fit the right trailing arm to its clevis and right pod flange (1x M3x20 pivot + 2x M3x20 flange).
-24. **Install half-shafts.** Slide `rear_half_shaft_left` and `rear_half_shaft_right` (with sleeves) inward through the bushings until both hex ends seat cleanly inside the output spool.
+24. **Install half-shafts.** Slide `rear_half_shaft_left` and `rear_half_shaft_right` (with sleeves) inward through the bushings until both hex ends seat cleanly inside the output spool, then snap both orange `rear_axle_clip` retainers in from behind (`-X`) into the neutral-axis axle-tube slots.
 25. **Rear shocks and deck.** Fit both rear shocks into the trailing-arm lower clevises (2x M3x20), then lower `rear_shock_deck` onto the overhead spars and bolt deck (4x M3x12) and upper shock eyes (2x M3x20).
 26. **Rear wheels.** Slide each rear wheel onto its 12 mm axle hex, place `rear_hub_washer` in the recess, and secure with 1x M3x20 per side.
 

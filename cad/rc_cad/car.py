@@ -313,6 +313,7 @@ _REAR_DRIVE = {
     "gear_stage2_output": (0, 62, -24),
     "rear_gearbox_cover": (0, 96, -24),
     "rear_trailing_arm_left": (0, 118, -24),
+    "rear_axle_clip": (-28, 128, -24),
     "rear_bushing": (0, 140, -24),
     "rear_axle_sleeve": (0, 160, -24),
     "rear_half_shaft_left": (0, 180, -24),
@@ -407,6 +408,7 @@ SOLID = (
     "rear_half_shaft_right",
     "rear_axle_sleeve",
     "rear_bushing",
+    "rear_axle_clip",
     "rear_hub_washer",
 )
 # Bought parts, g: 4x 18650 + holder, 1x 1218 right-angle N20, 2x 6804Z bearings (~32 g), 1x SG90,
